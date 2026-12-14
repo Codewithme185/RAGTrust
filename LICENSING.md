@@ -1,0 +1,7 @@
+﻿# Attribution and licensing
+
+No open-source license has been granted here for the original project code. The owner should choose one before distribution. This repository does not grant rights to third-party data, software or model weights.
+
+- Wadden et al., [Fact or Fiction? Verifying Scientific Claims](https://aclanthology.org/2020.emnlp-main.609/), and Thakur et al., [BEIR](https://github.com/beir-cellar/beir). The [BEIR SciFact card](https://huggingface.co/datasets/BeIR/scifact) lists CC BY-SA 4.0. The [AllenAI SciFact card](https://huggingface.co/datasets/allenai/scifact) lists CC BY-NC 2.0. These refer to different distributions. Check the actual source terms and underlying abstract rights. Keep data, annotations, excerpts and derived row-level exports local pending review. This project uses the BEIR files already present, including explicit labels in query metadata.
+- Model cards and terms for [MiniLM embeddings](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), [MS MARCO reranker](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L-6-v2), [FLAN-T5-small](https://huggingface.co/google/flan-t5-small) and [MiniLM NLI](https://huggingface.co/cross-encoder/nli-MiniLM2-L6-H768) apply independently.
+- The project relies on rank-bm25, FAISS, PyTorch, Transformers, Sentence Transformers, NumPy, pandas, Matplotlib, SQLite, openpyxl, FastAPI, Uvicorn, Pydantic and Streamlit. Retain their respective license notices if distributing software bundles. See requirements.txt for installed versions.

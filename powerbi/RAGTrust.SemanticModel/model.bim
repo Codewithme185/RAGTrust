@@ -1,0 +1,764 @@
+{
+  "name": "RAGTrust",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "expressions": [
+      {
+        "name": "ReportsFolder",
+        "kind": "m",
+        "expression": "\"C:/RAGTrust/reports\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      }
+    ],
+    "tables": [
+      {
+        "name": "categories",
+        "columns": [
+          {
+            "name": "error",
+            "sourceColumn": "error",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "meaning",
+            "sourceColumn": "meaning",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "categories",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ReportsFolder & \"/powerbi/categories.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"error\", type text}, {\"meaning\", type text}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": []
+      },
+      {
+        "name": "claims",
+        "columns": [
+          {
+            "name": "qid",
+            "sourceColumn": "qid",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "doc_id",
+            "sourceColumn": "doc_id",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "reference",
+            "sourceColumn": "reference",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "label",
+            "sourceColumn": "label",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "confidence",
+            "sourceColumn": "confidence",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "claims",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ReportsFolder & \"/powerbi/claims.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"qid\", type text}, {\"doc_id\", type text}, {\"reference\", type text}, {\"label\", type text}, {\"confidence\", type number}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Labeled pairs",
+            "expression": "COUNTROWS('claims')",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Matched pairs",
+            "expression": "COUNTROWS(FILTER('claims', 'claims'[label] = 'claims'[reference]))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Agreement",
+            "expression": "DIVIDE([Matched pairs], [Labeled pairs])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Insufficient share",
+            "expression": "DIVIDE(CALCULATE([Labeled pairs], KEEPFILTERS('claims'[label] = \"insufficient\")), [Labeled pairs])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Supported share",
+            "expression": "DIVIDE(CALCULATE([Labeled pairs], KEEPFILTERS('claims'[label] = \"supported\")), [Labeled pairs])",
+            "formatString": "0.00%"
+          }
+        ]
+      },
+      {
+        "name": "documents",
+        "columns": [
+          {
+            "name": "doc_id",
+            "sourceColumn": "doc_id",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "title",
+            "sourceColumn": "title",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "documents",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ReportsFolder & \"/powerbi/documents.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"doc_id\", type text}, {\"title\", type text}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": []
+      },
+      {
+        "name": "experiments",
+        "columns": [
+          {
+            "name": "method",
+            "sourceColumn": "method",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "config",
+            "sourceColumn": "config",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "experiments",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ReportsFolder & \"/powerbi/experiments.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"method\", type text}, {\"config\", type text}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": []
+      },
+      {
+        "name": "latency",
+        "columns": [
+          {
+            "name": "method",
+            "sourceColumn": "method",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "qid",
+            "sourceColumn": "qid",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "ms",
+            "sourceColumn": "ms",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "latency",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ReportsFolder & \"/powerbi/latency.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"method\", type text}, {\"qid\", type text}, {\"ms\", type number}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Mean ms",
+            "expression": "AVERAGE('latency'[ms])",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Median ms",
+            "expression": "MEDIAN('latency'[ms])",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "P95 ms",
+            "expression": "PERCENTILEX.INC('latency', 'latency'[ms], 0.95)",
+            "formatString": "#,0.00"
+          }
+        ]
+      },
+      {
+        "name": "metrics",
+        "columns": [
+          {
+            "name": "method",
+            "sourceColumn": "method",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "qid",
+            "sourceColumn": "qid",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "error",
+            "sourceColumn": "error",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "words",
+            "sourceColumn": "words",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "p5",
+            "sourceColumn": "p5",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "r5",
+            "sourceColumn": "r5",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "mrr5",
+            "sourceColumn": "mrr5",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "ndcg5",
+            "sourceColumn": "ndcg5",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "hit5",
+            "sourceColumn": "hit5",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "metrics",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ReportsFolder & \"/powerbi/metrics.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"method\", type text}, {\"qid\", type text}, {\"error\", type text}, {\"words\", Int64.Type}, {\"p5\", type number}, {\"r5\", type number}, {\"mrr5\", type number}, {\"ndcg5\", type number}, {\"hit5\", Int64.Type}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Test queries",
+            "expression": "DISTINCTCOUNT('metrics'[qid])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Methods",
+            "expression": "DISTINCTCOUNT('metrics'[method])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Runs",
+            "expression": "COUNTROWS('metrics')",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Precision at 5",
+            "expression": "AVERAGE('metrics'[p5])",
+            "formatString": "0.0000"
+          },
+          {
+            "name": "Recall at 5",
+            "expression": "AVERAGE('metrics'[r5])",
+            "formatString": "0.0000"
+          },
+          {
+            "name": "MRR at 5",
+            "expression": "AVERAGE('metrics'[mrr5])",
+            "formatString": "0.0000"
+          },
+          {
+            "name": "nDCG at 5",
+            "expression": "AVERAGE('metrics'[ndcg5])",
+            "formatString": "0.0000"
+          },
+          {
+            "name": "Hit rate at 5",
+            "expression": "AVERAGE('metrics'[hit5])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Method runs",
+            "expression": "CALCULATE([Runs], REMOVEFILTERS('categories'))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Miss rate at 5",
+            "expression": "IF([Method runs] > 0, 1 - CALCULATE([Hit rate at 5], REMOVEFILTERS('categories')))",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "No hit at 10",
+            "expression": "CALCULATE([Runs], REMOVEFILTERS('categories'), KEEPFILTERS('metrics'[error] = \"miss10\"))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Hits per second",
+            "expression": "DIVIDE(1000 * SUM('metrics'[hit5]), CALCULATE(SUM('latency'[ms]), TREATAS(SUMMARIZE('metrics', 'metrics'[method], 'metrics'[qid]), 'latency'[method], 'latency'[qid])))",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Hybrid nDCG",
+            "expression": "CALCULATE([nDCG at 5], REMOVEFILTERS('experiments'), 'experiments'[method] = \"Hybrid\")",
+            "formatString": "0.0000"
+          },
+          {
+            "name": "Hybrid mean ms",
+            "expression": "CALCULATE([Mean ms], REMOVEFILTERS('experiments'), 'experiments'[method] = \"Hybrid\")",
+            "formatString": "0.00"
+          }
+        ]
+      },
+      {
+        "name": "queries",
+        "columns": [
+          {
+            "name": "qid",
+            "sourceColumn": "qid",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "question",
+            "sourceColumn": "question",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "sample",
+            "sourceColumn": "sample",
+            "dataType": "string",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "queries",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ReportsFolder & \"/powerbi/queries.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"qid\", type text}, {\"question\", type text}}, \"en-US\"),",
+                "    Evaluated = Table.NestedJoin(Typed, {\"qid\"}, Table.Distinct(Table.SelectColumns(metrics, {\"qid\"})), {\"qid\"}, \"Matches\", JoinKind.LeftOuter),",
+                "    Flagged = Table.AddColumn(Evaluated, \"sample\", each if Table.IsEmpty([Matches]) then \"Other\" else \"Test\", type text),",
+                "    Final = Table.RemoveColumns(Flagged, {\"Matches\"})",
+                "in",
+                "    Final"
+              ]
+            }
+          }
+        ],
+        "measures": []
+      },
+      {
+        "name": "rankings",
+        "columns": [
+          {
+            "name": "method",
+            "sourceColumn": "method",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "qid",
+            "sourceColumn": "qid",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "position",
+            "sourceColumn": "position",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "doc_id",
+            "sourceColumn": "doc_id",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "score",
+            "sourceColumn": "score",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "rankings",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ReportsFolder & \"/powerbi/rankings.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"method\", type text}, {\"qid\", type text}, {\"position\", Int64.Type}, {\"doc_id\", type text}, {\"score\", type number}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": []
+      },
+      {
+        "name": "paired",
+        "columns": [
+          {
+            "name": "method",
+            "sourceColumn": "method",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "reference",
+            "sourceColumn": "reference",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "delta",
+            "sourceColumn": "delta",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "low",
+            "sourceColumn": "low",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "high",
+            "sourceColumn": "high",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "p",
+            "sourceColumn": "p",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "wins",
+            "sourceColumn": "wins",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "ties",
+            "sourceColumn": "ties",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "losses",
+            "sourceColumn": "losses",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "holm",
+            "sourceColumn": "holm",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "paired",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ReportsFolder & \"/paired.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"method\", type text}, {\"reference\", type text}, {\"delta\", type number}, {\"low\", type number}, {\"high\", type number}, {\"p\", type number}, {\"wins\", Int64.Type}, {\"ties\", Int64.Type}, {\"losses\", Int64.Type}, {\"holm\", type number}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Difference",
+            "expression": "SELECTEDVALUE('paired'[delta])",
+            "formatString": "0.0000"
+          },
+          {
+            "name": "CI low",
+            "expression": "SELECTEDVALUE('paired'[low])",
+            "formatString": "0.0000"
+          },
+          {
+            "name": "CI high",
+            "expression": "SELECTEDVALUE('paired'[high])",
+            "formatString": "0.0000"
+          },
+          {
+            "name": "Holm p",
+            "expression": "SELECTEDVALUE('paired'[holm])",
+            "formatString": "0.0000"
+          },
+          {
+            "name": "Decision",
+            "expression": "IF(NOT ISBLANK([Holm p]), IF([Holm p] < 0.05, \"Significant\", \"Inconclusive\"))"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "256eee11-76ac-5a13-b805-bed4192a4f61",
+        "fromTable": "claims",
+        "fromColumn": "qid",
+        "toTable": "queries",
+        "toColumn": "qid",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "2f0f15ea-20d5-5e91-b8d9-4f3d09470dbf",
+        "fromTable": "claims",
+        "fromColumn": "doc_id",
+        "toTable": "documents",
+        "toColumn": "doc_id",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "068a4fd7-15fc-5b3c-824d-bd5882fc3f5a",
+        "fromTable": "latency",
+        "fromColumn": "qid",
+        "toTable": "queries",
+        "toColumn": "qid",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "04484851-a0d9-5b2c-9e49-5d30f143aa30",
+        "fromTable": "latency",
+        "fromColumn": "method",
+        "toTable": "experiments",
+        "toColumn": "method",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "dda0742e-acb5-575a-b343-8515b249eab4",
+        "fromTable": "metrics",
+        "fromColumn": "qid",
+        "toTable": "queries",
+        "toColumn": "qid",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "fa7a5b64-357f-5bd3-88c8-cd290a2daec8",
+        "fromTable": "metrics",
+        "fromColumn": "method",
+        "toTable": "experiments",
+        "toColumn": "method",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "090e0237-208d-5443-b79f-f220c6923d4f",
+        "fromTable": "metrics",
+        "fromColumn": "error",
+        "toTable": "categories",
+        "toColumn": "error",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "da449546-e733-5a2d-8549-438bbd621a5e",
+        "fromTable": "rankings",
+        "fromColumn": "qid",
+        "toTable": "queries",
+        "toColumn": "qid",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "60e2086d-7e31-5ea4-a62a-55636259d7c8",
+        "fromTable": "rankings",
+        "fromColumn": "doc_id",
+        "toTable": "documents",
+        "toColumn": "doc_id",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "f49aea50-1d94-5a29-be7d-2dc37055c05f",
+        "fromTable": "rankings",
+        "fromColumn": "method",
+        "toTable": "experiments",
+        "toColumn": "method",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      }
+    ]
+  }
+}

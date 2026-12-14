@@ -1,0 +1,11 @@
+{
+  "pool": 50,
+  "chunk": [
+    160,
+    24
+  ],
+  "seed": 42,
+  "fetch": 20,
+  "rrf": 60,
+  "max_pair_tokens": 256
+}

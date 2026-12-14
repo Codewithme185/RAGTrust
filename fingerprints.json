@@ -1,0 +1,22 @@
+[
+    {
+        "Hash":  "DEC31C8182F3D744C7D2C09423756FD1D17CBEF75808DB13BA01CC0AAB4D1AC6",
+        "File":  "corpus.jsonl"
+    },
+    {
+        "Hash":  "8FF84A7C903F722981CD8D595C022660140C51867B27608A6D4910DB86080313",
+        "File":  "queries.jsonl"
+    },
+    {
+        "Hash":  "0864BB985E0CA2367BA217977E72004D549054B2B06666ED9D4825AC7C21284C",
+        "File":  "test.tsv"
+    },
+    {
+        "Hash":  "A53F2114831916C096B6C37D9E54DA68CEF4EFDCDBD5ED46533601AF972ACF1D",
+        "File":  "train.tsv"
+    },
+    {
+        "Hash":  "CB17E450D91AFAB597F3BFD4D7CB417B44D1A5DEE74E80F50E50AE952E348F54",
+        "File":  "benchmark_summary.csv"
+    }
+]

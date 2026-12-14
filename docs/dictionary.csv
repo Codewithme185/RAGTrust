@@ -1,0 +1,31 @@
+Table,Field,Definition
+documents,doc_id,Parent document ID
+documents,title,Source title
+queries,qid,SciFact query ID
+queries,question,SciFact text
+experiments,method,Retrieval pipeline
+experiments,config,Study-wide frozen settings
+categories,error,Retrieval outcome code
+categories,meaning,Outcome definition
+metrics,method,Retrieval pipeline
+metrics,qid,SciFact query ID
+metrics,error,Retrieval outcome code
+metrics,words,Whitespace word count
+metrics,p5,Relevant hits divided by 5
+metrics,r5,Fraction of judged relevant documents found at 5
+metrics,mrr5,"Reciprocal first hit rank through 5, else zero"
+metrics,ndcg5,Normalized discounted gain at 5
+metrics,hit5,Any relevant result at 5
+rankings,method,Retrieval pipeline
+rankings,qid,SciFact query ID
+rankings,position,One-based rank
+rankings,doc_id,Parent document ID
+rankings,score,Within-method retrieval score
+latency,method,Retrieval pipeline
+latency,qid,SciFact query ID
+latency,ms,Wall-clock query milliseconds
+claims,qid,SciFact query ID
+claims,doc_id,Parent document ID
+claims,reference,Explicit claim label
+claims,label,NLI estimate
+claims,confidence,Maximum NLI probability
